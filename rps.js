@@ -1,15 +1,31 @@
+let roundCount = 0;
+let humanScore = 0;
+let computerScore = 0;
+
+const rockBtn = document.querySelector("#rock");
+const paperBtn = document.querySelector("#paper");
+const scissorsBtn = document.querySelector("#scissors");
+const content = document.querySelector("#content");
+const resetBtn = document.querySelector("#reset");
+
+const roundResult = document.createElement("p");
+const scoreBoard = document.createElement("p");
+const finalResult = document.createElement("h3");
+
+content.appendChild(roundResult);
+content.appendChild(scoreBoard);
+content.appendChild(finalResult);
+
+function updateUi() {
+  scoreBoard.textContent = `Score → Human: ${humanScore} | Computer: ${computerScore} | Round: ${roundCount}/5`;
+}
+
 function getComputerChoice() {
   const choices = ["rock", "paper", "scissors"];
   const randomChoiceIndex = Math.floor(Math.random() * 3);
   console.log("Computer chose ", choices[randomChoiceIndex]);
 
   return choices[randomChoiceIndex];
-}
-
-function getHumanChoice() {
-  const humanChoice = prompt("Choose between 'Rock, Paper and Scissors'");
-  console.log("User chose ", humanChoice);
-  return humanChoice;
 }
 
 function playRound(humanChoice, computerChoice) {
@@ -21,44 +37,57 @@ function playRound(humanChoice, computerChoice) {
     (humanChoice == "paper" && computerChoice == "rock") ||
     (humanChoice == "rock" && computerChoice == "scissors")
   ) {
-    console.log("Human won");
+    console.log("Human won this round");
     return "human";
   } else {
-    console.log("Computer won");
     return "computer";
   }
 }
 
-function playGame() {
-  let humanScore = 0;
-  let computerScore = 0;
+function playGame(humanChoice) {
+  if (roundCount >= 5) return;
 
-  for (let round = 0; round < 5; round++) {
-    const humanChoice = getHumanChoice();
-    const computerChoice = getComputerChoice();
-    const result = playRound(humanChoice, computerChoice);
+  const computerChoice = getComputerChoice();
+  const result = playRound(humanChoice, computerChoice);
 
-    if (result == "human") {
-      humanScore++;
-      console.log("Human wins this round");
-    } else if (result == "computer") {
-      computerScore++;
-      console.log("Computer wins this round");
+  roundCount++;
+
+  if (result == "human") {
+    humanScore++;
+    roundResult.textContent = `Round ${roundCount}: You win! ${humanChoice} beats ${computerChoice}`;
+  } else if (result == "computer") {
+    computerScore++;
+    roundResult.textContent = `Round ${roundCount}: Computer wins! ${computerChoice} beats ${humanChoice}`;
+  } else roundResult.textContent =`Round ${roundCount}: It's a tie!`
+
+  if (roundCount === 5) {
+
+    if (humanScore > computerScore) {
+      finalResult.textContent = "Human wins the game!";
+    } else if (computerScore > humanScore) {
+      finalResult.textContent = "Computer wins the game!";
+    } else {
+      finalResult.textContent = "The game is a tie!";
     }
-  }
 
-  if (humanScore > computerScore) {
-    console.log("Human wins the game");
-    return "Human wins this game";   
-  } else if (humanScore === computerScore) {
-    console.log("Game is a draw");
-    
-    return "It is a draw"
-  } else {
-    console.log("Computer wins this game");
-    
-    return "Computer wins"
+    updateUi()
   }
 }
 
-playGame()
+
+function resetGame() {
+  roundCount = 0;
+  humanScore = 0;
+  computerScore = 0;
+
+  roundResult.textContent = "";
+  scoreBoard.textContent = "";
+  finalResult.textContent = "";
+
+  console.log("Game restarted!");
+}
+
+rockBtn.addEventListener("click", () => playGame("rock"));
+paperBtn.addEventListener("click", () => playGame("paper"));
+scissorsBtn.addEventListener("click", () => playGame("scissors"));
+resetBtn.addEventListener("click", resetGame);
